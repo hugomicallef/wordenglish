@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Vocabulaire" />
+<meta name="theme-color" content="#F7F1E7" />
+<title>Mon vocabulaire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F7F1E7; --paper2:#EFE5D6; --surface:#FFFDF9; --ink:#2A2520;
+    --muted:#8C8275; --line:#E7DECF; --accent:#C0573B; --accentSoft:#F3E4DC;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    background:linear-gradient(180deg,var(--paper),var(--paper2));
+    background-attachment:fixed; color:var(--ink);
+    min-height:100vh; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:0 18px calc(110px + env(safe-area-inset-bottom));}
+  .serif{font-family:'Fraunces',Georgia,serif;}
+  .caps{letter-spacing:.18em;text-transform:uppercase;font-size:.66rem;font-weight:600;}
+  button{font-family:inherit;}
+  .vbtn{transition:transform .12s ease, filter .12s ease;}
+  .vbtn:active{transform:scale(.97);filter:brightness(.96);}
+  input,textarea{font-family:inherit;}
+  textarea{resize:none;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+
+  header{padding-top:34px;}
+  h1{font-size:34px;font-weight:600;line-height:1.05;margin:0;}
+  .stats{display:flex;gap:18px;margin-top:14px;align-items:baseline;}
+  .stat b{font-family:'Fraunces',serif;font-size:24px;font-weight:600;}
+  .stat span{font-size:13px;color:var(--muted);margin-left:6px;}
+  .tabs{display:flex;gap:4px;margin-top:20px;background:rgba(255,255,255,.55);border:1px solid var(--line);padding:4px;border-radius:999px;width:fit-content;}
+  .tab{padding:7px 16px;border-radius:999px;border:none;font-size:14px;font-weight:600;cursor:pointer;color:var(--muted);background:transparent;}
+  .tab.active{color:#fff;background:var(--ink);}
+
+  .row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+  .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px;}
+  .step{width:26px;height:26px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px;line-height:1;cursor:pointer;}
+  .pbar{height:8px;border-radius:999px;background:var(--accentSoft);overflow:hidden;margin-top:12px;}
+  .pbar > i{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .4s ease;}
+  .pcap{margin:6px 2px 0;font-size:12px;color:var(--muted);}
+
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:36px;text-align:center;margin-top:22px;box-shadow:0 12px 40px -18px rgba(80,55,30,.25);}
+
+  .cardwrap{margin-top:22px;animation:fadeUp .35s ease both;}
+  .persp{perspective:1600px;}
+  .flip{position:relative;min-height:300px;cursor:pointer;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.75,.2,1);}
+  .flip.on{transform:rotateY(180deg);}
+  .face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 26px;
+        -webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:24px;background:var(--surface);border:1px solid var(--line);
+        box-shadow:0 14px 44px -20px rgba(80,55,30,.3);}
+  .face.back{transform:rotateY(180deg);}
+  .word{font-family:'Fraunces',serif;font-size:30px;font-weight:500;margin:0;line-height:1.2;}
+  .word.ans{font-weight:600;color:var(--accent);}
+  .hint{position:absolute;bottom:18px;font-size:12px;color:var(--muted);}
+  .newtag{position:absolute;top:16px;right:18px;color:var(--accent);}
+
+  .grades{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px;animation:pop .25s ease both;}
+  .grade{color:#fff;border:none;border-radius:16px;padding:14px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 8px 20px -10px rgba(0,0,0,.4);}
+  .grade b{font-weight:600;font-size:15px;} .grade span{font-size:12px;opacity:.85;}
+
+  .modebtns{display:flex;gap:6px;margin-bottom:14px;}
+  .mode{padding:6px 14px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);background:var(--surface);}
+  .mode.active{color:#fff;background:var(--ink);}
+  .box{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 32px -20px rgba(80,55,30,.3);display:flex;flex-direction:column;gap:12px;}
+  .inp{width:100%;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:15px;outline:none;}
+  .ta{height:150px;font-family:monospace;font-size:13px;}
+  .primary{width:100%;padding:14px;border-radius:14px;background:var(--accent);color:#fff;border:none;font-weight:600;font-size:15px;cursor:pointer;}
+  .flash{text-align:center;color:#5E9B79;font-size:14px;margin-top:12px;font-weight:600;}
+
+  .search{display:flex;gap:8px;margin-bottom:14px;}
+  .soft{padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:14px;cursor:pointer;}
+  .item{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .item .fr{font-family:'Fraunces',serif;margin:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .item .en{margin:2px 0 0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .del{color:#C7BCAB;background:none;border:none;font-size:20px;line-height:1;cursor:pointer;}
+  .tag{font-size:12px;}
+  .err{margin-top:18px;background:#FBEEDF;border:1px solid #EBC79A;color:#8A5A1E;border-radius:16px;padding:14px;font-size:14px;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+var SEED_PAIRS = [
+["Étroit / rétrécir","Narrow / narrowed"],
+["Frisson","Thrill"],
+["Inestimable","Priceless"],
+["Rafale","Burst"],
+["Éviter","Avoïd"],
+["L aube","Drawn"],
+["Façonner","Shape"],
+["Escroc / criminel","Crook"],
+["Impliqué /concerne","Involve"],
+["Assister à","Attend to"],
+["Riche","wealthy / rich"],
+["La lutte","Struggle"],
+["De l autre côté de","Across"],
+["La pelouse","The lawn"],
+["Crier","Shout"],
+["En avant","Forward"],
+["Plafond","Ceiling"],
+["Ce n’est pas tes affaires","Not  your business"],
+["Avaler","To swallow"],
+["Moment de tension","Tense moment"],
+["Traîneau","Sledge"],
+["Vers","Toward"],
+["Poulailler","Hen-houses"],
+["Peut être","Perhaps"],
+["Un viole","À rape"],
+["un étranger","Foreigner"],
+["Etranger ( pays , langues , règles )","Foreign"],
+["priver","Deprive"],
+["gronder","Scold / tell of"],
+["céder à","Indulge"],
+["gâter","Spoil"],
+["imposer des limites","Set limits"],
+["punition","Punishment"],
+["Séverité / durete","Harshness / severity"],
+["gentillesse / bonté","Gentleness"],
+["dévoué","Devoted"],
+["aimant ( amour )","Caring"],
+["consacrer","Devote to"],
+["subvenir aux besoins","Provide for"],
+["famille récomposé","Blended family"],
+["famille nombreuse","Large family"],
+["Fraternité","Brotherhood /sisterhood"],
+["Pâte a cookie","Cookie dough"],
+["Repasser","Ironing"],
+["trait du visage","Facial Feature"],
+["Fonctionnalités","Features"],
+["Se comporter , comportement","Behave , behavior"],
+["L enfance","Childhood"],
+["un foyer","Household"],
+["L aînée","The elder"],
+["tenir de quelqu’un","Take after someone"],
+["frère et sœurs","Siblings"],
+["beau fils","Stepson"],
+["petit fils","Grandson"],
+["orphelin","Orphan"],
+["un héritier ère","An heir , heiress"],
+["progéniture","Offspring"],
+["avoir un lien de parenté","Be related"],
+["les proches","The next of kin"],
+["neveu","Nephew"],
+["parenté","Kinship"],
+["être semblable à","Be akin to"],
+["un filleul /filleule","Godson / goddaughter"],
+["mère célibataire","Single mother"],
+["le parrain","The godfather"],
+["beau-parent","Stepfather / mother"],
+["famille d accueil","Foster family"],
+["parent adoptif","Foster/adoptive  parents"],
+["Arrière grand parents","Great-grandparents"],
+["maternité","Parenthood"],
+["Un parent ( sens large )","A relative"],
+["Effondrer","Collapse"],
+["voleur à l’étalage","Shoplifter"],
+["cambrioleur","Burglar"],
+["braqueur","Robber"],
+["voleur","Thief"],
+["Un vol","A theft"],
+["débrouille toi seul","Handle it on your own (courant / sec ) Figure it out yourself ( neutre ) Manage by yourself  ( plus formel )"],
+["Dizaine , 2 dizaines","Ten , two tens"],
+["Une Retenue","Carry"],
+["Tel que","Such as"],
+["front descendant","Falling edge"],
+["montant / monter","Rising / rise"],
+["front montant","rising edge"],
+["Intuition","Hunch"],
+["Dinde","Turkey"],
+["Pas de repos pour les méchants","No rest for the wicked"],
+["Trahir","Betrayed"],
+["À condition que","Provided that"],
+["Héritages","Legacies"],
+["Veine","Vein"],
+["Monter ( dans quelque chose","Get into"],
+["coup de pied","Kick"],
+["Coup de poing","Punch"],
+["Pareil pour toi","Back at you"],
+["Ajouter au chemin","Add to path"],
+["Équilibre","Steady"],
+["Coller","Past"],
+["de temps en temps","Time to time , every now and then or every now and again , once in a while"],
+["Affamé","Starving"],
+["déclencher","To trigger"],
+["Prospérer","To thrive"],
+["Surnois","Sneaky"],
+["Élever un enfant","To Raise a child"],
+["Panne","Outage/ failure"],
+["Esquiver","To dodge a ball , to evade"],
+["Intimidant","Daunting"],
+["Trébucher","To stumble"],
+["Désemparé","Clueless"],
+["Avoir trop envie","To crave"],
+["Imprudent","Reckless"],
+["Seuil","threshold"],
+["Descendre les escaliers","Go down the stairs"],
+["descendre de quelque chose","Get off"],
+["signal carré","Square wave"],
+["décroissant","Decreasing"],
+["Impair","Odd"],
+["Réseau","Grid"],
+["Virgule","Comma"],
+["Rapport (maths )","Ratio"],
+["Bobine","Coil"],
+["Une Rallonge","Extension cord"],
+["Câble de prise","A plug"],
+["Une Prise","Outlet"],
+["Politique / contrat / règle","policy"],
+["J en ai rien a foutre","I don’t give a fuck"],
+["Coupure","Cutoff"],
+["Une somme","A sum"],
+["Le bas ( de la page )","The bottom"],
+["débit (liquide )","Flow rate"],
+["chimie","Chemistry"],
+["moteur","Engine"],
+["tuyau","pipe"],
+["Vérin","Hydraulic cylinder"],
+["Témoin","Witness"],
+["Épuisé","Exhausted"],
+["Lame","Blade"],
+["Énigme","Riddle"],
+["Emporté par","Carried away by"],
+["Prévenir / alerter","Warn"],
+["Chuchotement","Whisper"],
+["Un radeau","A raft"],
+["S’ Attarder","To linger"],
+["S épanouir","To flourish"],
+["Tourbillon","Vortex"],
+["Se précipiter","To scramble"],
+["Envisager","To consider"],
+["Peu probable","Unlikely"],
+["Actuel","Current"],
+["Je n’ai pas vu le temps passer","I lost track of time"],
+["Faiblesse","Weakness"],
+["Évident","Obvious"],
+["Nombreux","Numerous"],
+["Adapté","Suitable"],
+["Exciter","Turn me on/ horny"],
+["Poignarder","Stabbed"],
+["Gâcher la nourriture / abîmer / périmé / (film)","Spoiled"],
+["Tacher","Stained , soiled"],
+["Une Pensée","Thought"],
+["Partout","Throughout"],
+["À travers","Through"],
+["Difficile","Tough / hard"],
+["Aucun d’eux","Neither"],
+["L un ou l autre","…. Either ….   (Or)"],
+["Les deux","Both"],
+["aucun d entre eux","None of them"],
+["quelques un","Some"],
+["la plus part","Most (of them )"],
+["Tout","All"],
+["La météo (émission)","Weather forecast"],
+["Quel temps il fait","What’s the weather like"],
+["Chaud agréable vs non agréable","Warm / hot"],
+["inondation","Flooding"],
+["glace (matière )","Ice"],
+["givre/e","Frost /frosty"],
+["geler","Freeze"],
+["fondre","Melt"],
+["chute de neige","Snowfall"],
+["averse","Shower /rain"],
+["arc en ciel","Rainbow"],
+["vent","Wind"],
+["tempête","Storm"],
+["ouragan","Hurricane"],
+["éclair","Lightning"],
+["moyenne","Average"],
+["la température est fraîche","Chilly / cold"],
+["la température est étouffante","Stifling"],
+["la température es Brûlante","Scorching"],
+["la température a baissé","…. Drop"],
+["nuage","Cloud"],
+["ciel gris","Dull sky"],
+["Ciel dégagé","Fair sky"],
+["clair","Clear"],
+["brume , brumeux","Mist, misty"],
+["Brouillard","Fog"],
+["brillant","Bright"],
+["soleil","SUN , sunshine"],
+["couché de soleil","Sunset"],
+["Briller","Shine"],
+["Dépêche toi","Hurry up"],
+["Emprunter","To borrow"],
+["Voisin","Neighbour"],
+["Bondé","Crowded"],
+["Deviner","To Guess"],
+["S attendre à","To expect"],
+["Valoriser","To enhance"],
+["Permettre rendre possible","To enable"],
+["Mériter","To deserve"],
+["Savon","Soap"],
+["Nécessiter / exiger","Required"],
+["Rester","To remain"],
+["Fournir","Provide"],
+["remarquer","To notice"],
+["Gérer","To manage"],
+["Augmenter","Increase"],
+["La Gare","The Station"],
+["Travailler comme un fou","Work your ass off"],
+["Liaison / scandale amoureux","Affair"],
+["caution","Deposit"],
+["Prudence","Caution / careful"],
+["librairie","Bookstore"],
+["Bibliothèque","Library"],
+["en fait","Actually"],
+["Bon voyage","\"Have a safe journey\""],
+["Voyage","Travel / journey"],
+["Poste électrique","Substation"],
+["Tu dépasses les bornes","You are out of line"],
+["Invité","Guest"],
+["Sanglier","Boar"],
+["Terre du sol","Dirt"],
+["Prêter","To lend"],
+["Se lever ( debout )","To get up"],
+["Apporter","To bring"],
+["Bon appétit","Enjoy your meal"],
+["J’ai compris","I got it"],
+["Laisser tomber","Let it go"],
+["Fais que ça marche","Make it work"],
+["C’est le destin","It’s fate"],
+["Se demander","to wonder"],
+["Je me demande comment il va ?","I wonder how is he going to?"],
+["Qu’il en soit ainsi","So be it"],
+["Y’a-t-il un moyen de le savoir ?","Is there a way to know?"],
+["On va faire simple","Let's keep it simple"],
+["Je n'ai pas encore eu le temps de le faire","I haven't had time to do it yet"],
+["J'en ai entendu parler, mais je ne connais pas bien","I've heard about it, but I don't know much"],
+["Laisse-moi réfléchir une seconde","Let me think for a second"],
+["J'allais partir","I was about to leave"],
+["Fais ce que tu dis","Practice what you preach"],
+["Ne te méprends pas mais","Don't get me wrong but"],
+["On a rien sans rien","No pain no gain"],
+["C'est chiant / relou / ça craint","That's a bummer"],
+["Trop marrant que tu en parles","Funny you should say that"],
+["Fais-le / Fais ce que tu as à faire","Get it done"],
+["Sans plus tarder","Quickly as possible"],
+["Reprends tes esprits / Calme-toi","Pull yourself together"],
+["Ce n'est pas si compliqué","It's not rocket science"],
+["N'abandonne pas","Don’t give up"],
+["Je pensais que tu dormais","I thought you were sleeping"],
+["Poussière","Dust"],
+["Presque","Almost"],
+["la foule","The crowd"],
+["Emmitouflée","Wrapped up"],
+["doux ( matière )","Soft"],
+["climat doux","Mild climate"],
+["Bord limite","Edge"],
+["Selon","According to"],
+["bouée de sauvetage","life buoy"],
+["S’ en débarrasser","Get rid of it"],
+["Je veux que tu","I would like you to …"],
+["phare","headlights"],
+["coffre","boot"],
+["J’ai trébuché","I'm stumbled"],
+["fourchette","fork"],
+["Grâce à","Thanks to"],
+["En outre","Besides"],
+["Tandis que","While"],
+["Bien que","Although"],
+["Du moment que","As long as"],
+["En effet","Indeed"],
+["C'est terminé","It's over"],
+["Laisse-moi","Leave me"],
+["Je suis libre","I'm free"],
+["Je suis coincé","I'm stuck"],
+["Je suis en congé","I'm on leave"],
+["Je suis handicapé","I'm disabled"],
+["lien","link"],
+["données","data"],
+["site web","website"],
+["pare-feu","firewall"],
+["favoris","bookmark"],
+["wifi public","hotspot"],
+["Une sauvegarde","backup"],
+["navigateur","browser"],
+["logiciel libre","freeware"],
+["télécharger","to download"],
+["mettre à jour","to update"],
+["redémarrer","to reboot"],
+["paramètres","settings"],
+["supprimer","to delete"],
+["enregistrer","to save"],
+["connecter","to plug"],
+["sans fil","wireless"],
+["bureau","desktop / office"],
+["dossier","folder"],
+["fichier","file"],
+["cuillère","spoon"],
+["couteau","knife"],
+["poêle","pan"],
+["four","oven"],
+["branche","branch"],
+["écorce","bark"],
+["tronc","trunk"],
+["racine","root"],
+["feuille","leaf"],
+["oursin","sea urchin"],
+["crevette","shrimp"],
+["langouste","spiny lobster"],
+["homard","lobster"],
+["crabe","crab"],
+["huître","oyster"],
+["grue","crane"],
+["vautour","vulture"],
+["faucon","falcon"],
+["perroquet","parrot"],
+["moineau","sparrow"],
+["corbeau","raven"],
+["tatou","armadillo"],
+["loutre","otter"],
+["raton laveur","raccoon"],
+["buffle","buffalo"],
+["guépard","cheetah"],
+["chameau","camel"],
+["raie","manta ray"],
+["manchot","penguin"],
+["morse","walrus"],
+["phoque","seal"],
+["âne","donkey"],
+["hérisson","hedgehog"],
+["écureuil","squirrel"],
+["pingouin","penguin"],
+["méduse","jellyfish"],
+["pieuvre","octopus"],
+["baleine","whale"],
+["dauphin","dolphin"],
+["hibou","owl"],
+["aigle","eagle"],
+["cygne","swan"],
+["coq","rooster"],
+["poule","hen"],
+["moustique","mosquito"],
+["mouche","fly"],
+["abeille","bee"],
+["fourmi","ant"],
+["araignée","spider"],
+["lézard","lizard"],
+["crocodile","crocodile"],
+["tortue","turtle"],
+["grenouille","frog"],
+["Bourdon","Bumblebee"],
+["Bronzer","Tan"],
+["Gauffre","Waffle"],
+["Bûche","Log"],
+["Tu n’as pas honte","aren’t you ashamed"],
+["rénover","Renovate"],
+["réaménager","Remodel"],
+["poser la moquette","Fit / lay the carpet"],
+["papier peint","Wall paper"],
+["meubler","Furnish"],
+["éclairage","Lighting"],
+["bricolage","Do it yourself ( diy)"],
+["sous sol","Basement"],
+["Cave","Cellar"],
+["verrou","bolt"],
+["tuile","tile"],
+["toit","roof"],
+["sonnette","doorbell"],
+["serrure","lock"],
+["portes-fenêtres","French windows"],
+["palier","landing"],
+["monter/descendre le store","pull up/down the blinds"],
+["marche d escalier","step"],
+["maison en briques","brick house"],
+["jumelée (maison)","semi-detached (house)"],
+["fermer à clé/ouvrir","lock/unlock"],
+["étage (à l’)","upstairs"],
+["escalier","stairs"],
+["double vitrage","double glazing"],
+["donner sur ( vision )","look onto"],
+["cheminée","chimney"],
+["boîte aux lettres","letter box"],
+["allumer/éteindre","turn on/off"],
+["allée ( ruelle ,….)","drive"],
+["minuscule","tiny"],
+["luxueux","luxurious/luxury"],
+["grand","large/spacious"],
+["douillet","snug/cozy"],
+["délabré","dilapidated"],
+["confortable","comfortable"],
+["clair/sombre","light/dark"],
+["propriétaire","Owner / landlord"],
+["loyer / louer","Rent for …. , to rent"],
+["Éloigné ( en distance )","Lengthy"],
+["C est plus gros , c est le plus gros","It’s bigger , it’s biggest Quand l adj finit par <<er>> = sens du mot Est = le plus …."],
+["Il y a","There are ( plusieurs (arbres ) there is ( un seul ) ( arbre )"],
+["Mouillée","Wet"],
+["Humide","Humid"],
+["Maillot de bain","Swimsuit"],
+["Désolé de vous avoir fait attendre","Sorry to keep waiting"],
+["se disputer avec","Argue with"],
+["négligent","Careless"],
+["Menaçant","Threatening"],
+["mauvaise humeur","Moody"],
+["mal élevé","ill-bred"],
+["inapproprié","Unsuitable"],
+["imprévisible","Unpredictable"],
+["Impoli","Rude"],
+["énervant","Irritating"],
+["choquant","Outrageous"],
+["arrogant","Conceited"],
+["Prévenant","Considerate"],
+["poli","Polite"],
+["irritable","Excitable"],
+["bon  ( qualité morale )","Kind"],
+["Bien élevé","Well-bred"],
+["attentionné","Caring/ thoughtful"],
+["agréable","Pleasant"],
+["Adorable","Charming"],
+["balançoire","Swing set"],
+["C est servit Le premier","helped himself first"],
+["Égocentrique/ égoïste","Selfish"],
+["Tiens toi bien/ comporte te toi bien","Behave yourself"],
+["Horrible","Awful"],
+["bonsoir","Good evening"],
+["serrer la main","Shake hands"],
+["poignée de main","Handshake"],
+["Familier situation","Casual situation"],
+["Même","Even"],
+["Droit devant","Straight ahead"],
+["Quelle honte","What a shame"],
+["Ça n’a pas d’importance","It doesn’t matter"],
+["Ça m’est égal","I don’t mind"],
+["J’en ai mare","I’m fed up"],
+["Au fait d’ailleurs","By the way"],
+["Pas grave","Never mind"],
+["Seul","Lonely"],
+["Timide","Shy"],
+["Ennuyé","Bored"],
+["agacé","Annoyed"],
+["Frustré","Frustrated"],
+["venez plus près","Come closer"],
+["J ai envie de manger","I would like to eat / I feel like eating"],
+["Continuer à apprendre","Keep learning"],
+["C est trop","That’s too many"],
+["C est dommage","That’s too bad"],
+["C ets loin ?","Is it far ?"],
+["J’ai sommeil","I’m sleepy"],
+["Pardonne moi","Forgive me"],
+["robe","Dress"],
+["jupe","Skirt"],
+["veste","Jacket"],
+["Manteau","Coat"],
+["Chemise","Shirt"],
+["Costume","Suit"],
+["chapeau","Hat"],
+["Casquette","cap"],
+["Ceinture","Belt , ceinture de siège ( seatbelt )"],
+["Balai","Broom"],
+["Inonder","Flood"],
+["Je verse","I pour"],
+["Je nourris","I feed"],
+["J agis","I act"],
+["J’essuie","I wipe"],
+["Je goûte","I taste"],
+["Pourtant","Yet, though, however"],
+["enfin","Finally"],
+["proche","Nearby"],
+["Soudain","Suddenly"],
+["en gros","Basically"],
+["Sinon","Otherwise"],
+["Joyeusement","Happily"],
+["rapidement","Quickly"],
+["Prudemment","Carefully"],
+["Faire des calculs","To do calculations"],
+["Logiciel","Software"],
+["attendre quelqu'un","waiting for"],
+["sécher","dry"],
+["1 once (oz)","28,5 gramme"],
+["géant","huge massive giant"],
+["grand portail","large gate"],
+["ce type de","that kind of"],
+["circuit","racetrack"],
+["voiture de tuning","tuner car"],
+["réfléchir","think about it"],
+["état ( aspect )","shape / condition"],
+["appartenir","belong / own"],
+["panneau","sign"],
+["combien de temps","how long"],
+["maintenant","now /yet"],
+["algue","seaweed"],
+["je vais essayer","i will try"],
+["moins chére","less expensive/ more cheaper"],
+["midi","noon"],
+["si j'ai a chosir","if i had to choose"],
+["je me suis dit","i told to myself"],
+["velo barré","bike crossed out"],
+["vehicule","vehicle"],
+["faire 2 fois","doing it twice"],
+["alentours","surronding"],
+["concentré","focuse"],
+["depasser","overtake, pass"],
+["je met xxx temps","it take me about ...."],
+["a chaque fois que je veux","whenever i want"],
+["faire moi meme","do it alone"],
+["porte d'entree","front door"],
+["toit","roof"],
+["tu as raison","you're  right"],
+["grenier","attic"],
+["salle a manger","dining room"],
+["salon","living room"],
+["toilette","restroom , toilet"],
+["chambre a coucher","bedroom"],
+["refroidir","refresh / cool"],
+["chaleur","heat"],
+["surveiller","monitoring"],
+["coude","elbow"],
+["colonne vertébrale","spine"],
+["foie (corps)","liver"],
+["menton","chin"],
+["mollet","calf"],
+["cuisse","thigh"],
+["ventre","belly"],
+["joues","cheeks"],
+["poignet ( corps)","wrist"],
+["cheville","ankle"],
+["oreille","ear"],
+["dent","one teeth , many tooth"],
+["téton","nipple"],
+["sein","tits , breast"],
+["vessie","bladder"],
+["poumons","lungs"],
+["epaules","shoulders"],
+["1 km","0.62 miles"],
+["1 bar","14.5 psi"],
+["0 degrés / 100 degrés","32 F , 212 F  and (C° * 9/5) + 32"],
+["1 L","0.26 us gallons"],
+["1 m","38  inch et 3.2 feet"],
+["1 kg","2.2 pounds"],
+["revenu","income / salary"],
+["norme","standard , régulation"],
+["ameliorer","improve"],
+["conforme a","compliant to"],
+["defaults","faults/ defaults"],
+["identifier / resoudre un probléme","solve / troubleshoot ( i troubleshoot faults in the system )"],
+["schéma electrique","wiring diagram, electrical draw"],
+["platine d'armoire","panel board"],
+["le systéme a une charge de 200 Kw","the system handles a 200 kw load"],
+["interrupteur général","switchgear"],
+["temps ( conjugaison)","tense"],
+["premier étage","first floor / ground floor"],
+["clim","air conditioning"],
+["-10/-20","Very cold weather -5/-15"],
+["0/-10","Cold weather 15/32"],
+["30/35","Very hot weather 85/95"],
+["25/30 degré","Hot weather 80/85"],
+["20 /25 degré","Warm weather 70/80"],
+["37,5","Body température 98,6"],
+["25 ct","A quarter"],
+["Un dollar","One dollar / one buck"],
+["A couple of ( dollars)","Two dollars"],
+["Une douzaine","A dozen"],
+["Un mètre","One yard"],
+["Un prix","An award"],
+["Un romancier","A novelist"],
+["Un roman","A novel"],
+["Une vedette","A star"],
+["Une conférence","A lecture"],
+["Une exposition","Exhibit"],
+["Une foire","A fair"],
+["Un manège","A ride"],
+["Un parc  D attraction","An amusement park"],
+["Un César","An Oscar / an academy award"],
+["Second rôle","A supporting role"],
+["Un premier rôle","A lead"],
+["Un scénario","A script"],
+["Un producteur","A producer"],
+["Un metteur en scène","A director"],
+["Une critique","A review"],
+["Un grand film","A blockbuster"],
+["La sortie d un film","The Opening of a film"],
+["Un film","A movie"],
+["L entracte","Intermission"],
+["Les places","Tickets"],
+["Un spectacle","A show"],
+["Une pièce de théâtre","A play"],
+["Une représentation","A performance"],
+["Le prix d’une chambre","The room rate"],
+["Les chèques voyages","Traveller’s checks"],
+["Un veilleur de nuit","À night clerk"],
+["Un passage à niveau","Train crossing"],
+["Les rails","Train tracks"],
+["Une hôtesse de l air","A flight attendant"],
+["Un conducteur de train","Train driver / conductor"],
+["S’enregistrer","To check in"],
+["Carte D embarquement","Boarding pass"],
+["Un tarif","a price"],
+["Le métro","À Subway"],
+["Une croisière","A cruise"],
+["Basse saison","Off season"],
+["La haute saison","Hight season"],
+["Une voiture de loc","A rental car"],
+["Un vol simple","A one way flight"],
+["Un vol aller retour","A round trip flight"],
+["Un village vacances","A resort"],
+["Une station de ski","À ski resort"],
+["Un vol avec correspondance","A connecting flight"],
+["Un vol direct","A direct flight"],
+["Les bagages","Luggage"],
+["Commander","To order"],
+["Un verre","Glass"],
+["Une tasse","À cup"],
+["Une assiette","A dish/ plate"],
+["Une serviette","A napkin"],
+["Les vêtements / tenue de travail / uniforme","Attire"],
+["Un retard","A delay"],
+["Assister à un atelier","To attend a workshop"],
+["Tenir un congrès, une conférence","To hold a conference"],
+["Un rendez vous","A appointment"],
+["Compte rendu D une réunion","Minutes of a meeting"],
+["Membre du conseil d administration","Board members"],
+["À plein temps / mi temps","Fulltime / parttime"],
+["La part de marché","Market share"],
+["Diriger une société","To run a business"],
+["Les petites et moyennes entreprises","Small business"],
+["Un service / secteur","À département"],
+["Une bénéfice","A profit"],
+["Un client","A customer"],
+["Une facture","A bill/ invoice"],
+["Une demande précise","A specific request"],
+["Un conseil / tuyau","A tip"],
+["Une cible / un public ciblé","A target / a target audience"],
+["Un délai / une date de limite serrée","A tight deadline"],
+["Respecter un délai","To meet a deadline"],
+["Changer","To switch"],
+["Un objectif","A goal"],
+["Avoir droit","To be eligible"],
+["Convivial / facile à utiliser","User/ friendly"],
+["Une marque","A brand"],
+["Être rentable","To break Even"],
+["Le rapport annuel / financier","The annual report / financial report"],
+["Liste de tarif","A price list"],
+["Un tarif","A fee"],
+["Des dépenses / coûts","Expenses /costs"],
+["Le jour de paie/la fiche de paie","Payday / pay slip"],
+["Un prêt /une hypothèque","A loan / mortgage"],
+["Faire faillite","To go bankrupt / out of business"],
+["Une perte","À loss"],
+["Un commissaire de compte / vérificateur de compte","An auditor"],
+["Récolter les fonds","To raise money"],
+["Supprimer des fonds","To cut funding"],
+["Les actionnaires/ actions","Stockholders / stocks"],
+["Prévoir","To forecast/predict"],
+["Un taux","À rate"],
+["Un chiffre d affaire","A figure / turnover"],
+["Une prime","A bonus"]
+];
+
+/* ---------- répétition espacée (variante SM-2) ---------- */
+var DAY=86400000, MIN=60000;
+function schedule(card,q){
+  var ease=card.ease||2.5, interval=card.interval||0, reps=card.reps||0, now=Date.now();
+  if(q<3){ ease=Math.max(1.3,ease-0.2); return Object.assign({},card,{ease:ease,interval:0,reps:0,due:now+10*MIN,lastReviewed:now}); }
+  ease=Math.max(1.3, ease+(0.1-(5-q)*(0.08+(5-q)*0.02)));
+  var ni;
+  if(reps===0) ni = q===5?4:1;
+  else if(reps===1) ni = q===3?3:6;
+  else { var f=ease; if(q===3) f=Math.max(1.2,ease-0.15); if(q===5) f=ease+0.15; ni=Math.round(interval*f); }
+  ni=Math.max(1,ni);
+  return Object.assign({},card,{ease:ease,interval:ni,reps:reps+1,due:now+ni*DAY,lastReviewed:now});
+}
+function previewLabel(card,q){ if(q<3) return "10 min"; return humanInterval(schedule(card,q).due-Date.now()); }
+function humanInterval(ms){
+  if(ms<0)ms=0; var mins=Math.round(ms/MIN); if(mins<60) return mins+" min";
+  var h=Math.round(mins/60); if(h<24) return h+" h";
+  var d=Math.round(ms/DAY); if(d<30) return d+" j";
+  var mo=Math.round(d/30); if(mo<12) return mo+" mois";
+  return (d/365).toFixed(1)+" an"+((d/365)>=2?"s":"");
+}
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function todayKey(){ var d=new Date(); return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate(); }
+function buildSeed(){ var t=Date.now(); return SEED_PAIRS.map(function(p,i){ return {id:uid()+i,front:p[0],back:p[1],ease:2.5,interval:0,reps:0,due:0,created:t,lastReviewed:null}; }); }
+
+var RATINGS=[
+  {q:0,label:"Je ne savais pas",color:"#C2554B"},
+  {q:3,label:"Difficile",color:"#CE8A3D"},
+  {q:4,label:"Moyen",color:"#4E8DA6"},
+  {q:5,label:"Facile",color:"#5E9B79"}
+];
+
+var K={cards:"vocab-cards",reverse:"vocab-reverse",limit:"vocab-newlimit",daily:"vocab-daily",seeded:"vocab-seeded"};
+function load(k,def){ try{ var v=localStorage.getItem(k); return v==null?def:JSON.parse(v); }catch(e){ return def; } }
+function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+var S={cards:[],reverse:false,newLimit:25,daily:{date:todayKey(),count:0},view:"review",revealed:false,mode:"single",query:"",panel:"none",flash:""};
+
+function init(){
+  S.reverse=load(K.reverse,false);
+  S.newLimit=load(K.limit,25);
+  S.daily=load(K.daily,{date:todayKey(),count:0});
+  var cards=load(K.cards,null);
+  var seeded=load(K.seeded,false);
+  if(cards && cards.length){ S.cards=cards; }
+  else if(!seeded){ S.cards=buildSeed(); save(K.cards,S.cards); save(K.seeded,true); }
+  else { S.cards=[]; }
+  render();
+}
+function persist(){ save(K.cards,S.cards); }
+
+function newToday(){ return S.daily.date===todayKey()?S.daily.count:0; }
+function getQueue(){
+  var now=Date.now();
+  var due=S.cards.filter(function(c){return c.lastReviewed!=null && (c.due||0)<=now;}).sort(function(a,b){return (a.due||0)-(b.due||0);});
+  var rem=Math.max(0,S.newLimit-newToday());
+  var fresh=S.cards.filter(function(c){return c.lastReviewed==null;}).slice(0,rem);
+  return due.concat(fresh);
+}
+function grade(card,q){
+  var wasNew=card.lastReviewed==null;
+  var updated=schedule(card,q);
+  var i=S.cards.findIndex(function(c){return c.id===card.id;});
+  if(i>=0) S.cards[i]=updated;
+  persist();
+  if(wasNew){ var t=todayKey(); S.daily = S.daily.date===t?{date:t,count:S.daily.count+1}:{date:t,count:1}; save(K.daily,S.daily); }
+  S.revealed=false; render();
+}
+
+/* ---------- rendu ---------- */
+function header(){
+  var q=getQueue();
+  var mastered=S.cards.filter(function(c){return (c.reps||0)>=2;}).length;
+  var pct=S.newLimit>0?Math.min(100,(newToday()/S.newLimit)*100):0;
+  var h='<header>'
+    +'<p class="caps" style="color:var(--accent);margin:0 0 6px">Répétition espacée</p>'
+    +'<h1 class="serif">Mon vocabulaire</h1>'
+    +'<div class="stats">'
+      +'<div class="stat"><b style="color:var(--accent)">'+q.length+'</b><span>à réviser</span></div>'
+      +'<div class="stat"><b>'+mastered+'</b><span>maîtrisés</span></div>'
+      +'<div class="stat"><b>'+S.cards.length+'</b><span>au total</span></div>'
+    +'</div>'
+    +'<div class="tabs">'
+      +tab("review","Réviser")+tab("add","Ajouter")+tab("browse","Liste")
+    +'</div>';
+  if(S.view==="review"){
+    h+='<div style="margin-top:18px">'
+      +'<div class="row">'
+        +'<button class="chip vbtn" data-action="reverse"><b style="font-weight:600">'+(S.reverse?"EN → FR":"FR → EN")+'</b><span style="color:var(--muted)">inverser</span></button>'
+        +'<div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)">'
+          +'<span>Nouveaux/jour</span>'
+          +'<button class="step vbtn" data-action="lim-">−</button>'
+          +'<span style="font-weight:600;color:var(--ink);width:22px;text-align:center">'+S.newLimit+'</span>'
+          +'<button class="step vbtn" data-action="lim+">+</button>'
+        +'</div>'
+      +'</div>'
+      +'<div class="pbar"><i style="width:'+pct+'%"></i></div>'
+      +'<p class="pcap">'+newToday()+' / '+S.newLimit+' nouveaux mots vus aujourd\'hui</p>'
+    +'</div>';
+  }
+  h+='</header>';
+  return h;
+}
+function tab(id,label){ return '<button class="tab '+(S.view===id?"active":"")+'" data-action="tab" data-tab="'+id+'">'+label+'</button>'; }
+
+function reviewView(){
+  if(S.cards.length===0){
+    return '<div class="panel"><h2 class="serif" style="font-size:22px;margin:0">Aucun mot</h2>'
+      +'<button class="primary vbtn" style="margin-top:16px;width:auto;padding:10px 18px;border-radius:999px" data-action="tab" data-tab="add">Ajouter des mots</button></div>';
+  }
+  var q=getQueue();
+  if(q.length===0){
+    return '<div class="panel"><div class="serif" style="font-size:40px;color:var(--accent);line-height:1">✦</div>'
+      +'<h2 class="serif" style="font-size:22px;margin:10px 0 0">Tout est à jour</h2>'
+      +'<p style="color:var(--muted);font-size:14px;margin-top:8px;line-height:1.5">Rien à réviser pour l\'instant. Monte « Nouveaux/jour » pour en voir plus, ou reviens plus tard.</p></div>';
+  }
+  var c=q[0];
+  var prompt=S.reverse?c.back:c.front;
+  var answer=S.reverse?c.front:c.back;
+  var isNew=c.lastReviewed==null;
+  var h='<div class="cardwrap"><div class="persp">'
+    +'<div class="flip '+(S.revealed?"on":"")+'" data-action="reveal">'
+      +'<div class="face">'
+        +(isNew?'<span class="caps newtag">nouveau</span>':'')
+        +'<span class="caps" style="color:var(--muted);margin-bottom:16px">'+(S.reverse?"Anglais":"Français")+'</span>'
+        +'<p class="word">'+esc(prompt)+'</p>'
+        +'<span class="hint">Touche pour révéler</span>'
+      +'</div>'
+      +'<div class="face back">'
+        +'<span class="caps" style="color:var(--muted);margin-bottom:10px">'+(S.reverse?"Français":"Anglais")+'</span>'
+        +'<p class="word ans">'+esc(answer)+'</p>'
+        +'<span style="margin-top:14px;font-size:14px;color:var(--muted)">'+esc(prompt)+'</span>'
+      +'</div>'
+    +'</div></div>';
+  if(S.revealed){
+    h+='<div class="grades">';
+    RATINGS.forEach(function(r){
+      h+='<button class="grade vbtn" data-action="grade" data-q="'+r.q+'" data-id="'+c.id+'" style="background:'+r.color+'"><b>'+r.label+'</b><span>'+previewLabel(c,r.q)+'</span></button>';
+    });
+    h+='</div>';
+  }
+  h+='</div>';
+  return h;
+}
+
+function addView(){
+  var h='<div style="margin-top:22px"><div class="modebtns">'
+    +'<button class="mode '+(S.mode==="single"?"active":"")+'" data-action="mode" data-mode="single">Un mot</button>'
+    +'<button class="mode '+(S.mode==="bulk"?"active":"")+'" data-action="mode" data-mode="bulk">En lot</button>'
+    +'</div>';
+  if(S.mode==="single"){
+    h+='<div class="box">'
+      +'<input class="inp" id="f-fr" placeholder="Français" />'
+      +'<input class="inp" id="f-en" placeholder="Anglais" />'
+      +'<button class="primary vbtn" data-action="add-single">Ajouter</button>'
+    +'</div>';
+  }else{
+    h+='<div class="box">'
+      +'<p style="font-size:13px;color:var(--muted);margin:0">Une ligne par mot : <span style="font-family:monospace;color:var(--ink)">français - anglais</span></p>'
+      +'<textarea class="inp ta" id="f-bulk" placeholder="prospérer - to thrive&#10;franc, direct - blunt"></textarea>'
+      +'<button class="primary vbtn" data-action="add-bulk">Tout ajouter</button>'
+    +'</div>';
+  }
+  if(S.flash) h+='<p class="flash">'+esc(S.flash)+'</p>';
+  h+='</div>';
+  return h;
+}
+
+function browseView(){
+  var now=Date.now();
+  var h='<div style="margin-top:22px">'
+    +'<div class="search">'
+      +'<input class="inp" id="search" style="flex:1;padding:10px 14px;border-radius:12px;font-size:14px" placeholder="Rechercher…" value="'+esc(S.query)+'" />'
+      +'<button class="soft vbtn" data-action="toggle-backup">Sauvegarde</button>'
+    +'</div>';
+  if(S.panel==="export"){
+    h+='<div class="box" style="margin-bottom:12px">'
+      +'<p style="font-size:13px;color:var(--muted);margin:0">Sauvegarde : copie ce texte, ou télécharge le fichier.</p>'
+      +'<textarea class="inp" id="exp" readonly style="height:70px;font-family:monospace;font-size:11px;background:var(--paper)">'+esc(JSON.stringify(S.cards))+'</textarea>'
+      +'<div style="display:flex;gap:8px">'
+        +'<button class="primary vbtn" style="flex:1;padding:11px" data-action="copy">Copier</button>'
+        +'<button class="soft vbtn" style="flex:1;text-align:center" data-action="download">Télécharger</button>'
+      +'</div>'
+      +'<button class="soft vbtn" style="text-align:center" data-action="show-import">Restaurer une sauvegarde…</button>'
+      +'<button class="vbtn" style="padding:10px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:13px;cursor:pointer" data-action="reload-noji">Recharger le deck Noji (664 mots)</button>'
+    +'</div>';
+  }
+  if(S.panel==="import"){
+    h+='<div class="box" style="margin-bottom:12px">'
+      +'<p style="font-size:13px;color:var(--muted);margin:0">Colle une sauvegarde. ⚠️ Ça remplace tes mots actuels.</p>'
+      +'<textarea class="inp" id="imp" style="height:70px;font-family:monospace;font-size:11px" placeholder="Colle le texte ici…"></textarea>'
+      +'<div style="display:flex;gap:8px">'
+        +'<button class="vbtn" style="flex:1;padding:11px;border-radius:12px;background:#5E9B79;color:#fff;border:none;font-weight:600;cursor:pointer" data-action="restore">Restaurer</button>'
+        +'<button class="soft vbtn" style="flex:1;text-align:center" data-action="cancel-import">Annuler</button>'
+      +'</div>'
+    +'</div>';
+  }
+  if(S.flash) h+='<p class="flash" style="color:var(--accent)">'+esc(S.flash)+'</p>';
+  h+='<div id="list">'+listHTML(now)+'</div></div>';
+  return h;
+}
+function listHTML(now){
+  var q=(S.query||"").toLowerCase();
+  var rows=S.cards.filter(function(c){ return c.front.toLowerCase().indexOf(q)>=0 || c.back.toLowerCase().indexOf(q)>=0; })
+    .sort(function(a,b){return (a.due||0)-(b.due||0);});
+  return rows.map(function(c){
+    var overdue=c.lastReviewed!=null && (c.due||0)<=now;
+    var isNew=c.lastReviewed==null;
+    var color=overdue?"#C2554B":(isNew?"var(--accent)":"var(--muted)");
+    var tag=isNew?"nouveau":(overdue?"à réviser":humanInterval((c.due||0)-now));
+    return '<div class="item"><div style="min-width:0"><p class="fr">'+esc(c.front)+'</p><p class="en">'+esc(c.back)+'</p></div>'
+      +'<div style="display:flex;align-items:center;gap:12px;flex-shrink:0"><span class="tag" style="color:'+color+'">'+tag+'</span>'
+      +'<button class="del" data-action="del" data-id="'+c.id+'" aria-label="Supprimer">×</button></div></div>';
+  }).join("");
+}
+
+function render(){
+  var app=document.getElementById("app");
+  var body = S.view==="review"?reviewView():(S.view==="add"?addView():browseView());
+  app.innerHTML = header() + body;
+}
+
+/* ---------- événements ---------- */
+document.getElementById("app").addEventListener("click", function(e){
+  var el=e.target.closest("[data-action]"); if(!el) return;
+  var a=el.getAttribute("data-action");
+  if(a==="tab"){ S.view=el.getAttribute("data-tab"); S.revealed=false; S.flash=""; S.panel="none"; render(); }
+  else if(a==="reverse"){ S.reverse=!S.reverse; save(K.reverse,S.reverse); render(); }
+  else if(a==="lim-"){ S.newLimit=Math.max(0,S.newLimit-5); save(K.limit,S.newLimit); render(); }
+  else if(a==="lim+"){ S.newLimit=S.newLimit+5; save(K.limit,S.newLimit); render(); }
+  else if(a==="reveal"){ S.revealed=!S.revealed; render(); }
+  else if(a==="grade"){ var id=el.getAttribute("data-id"); var c=S.cards.find(function(x){return x.id===id;}); if(c) grade(c,parseInt(el.getAttribute("data-q"),10)); }
+  else if(a==="mode"){ S.mode=el.getAttribute("data-mode"); S.flash=""; render(); }
+  else if(a==="add-single"){
+    var fr=(document.getElementById("f-fr").value||"").trim(), en=(document.getElementById("f-en").value||"").trim();
+    if(fr&&en){ S.cards.push({id:uid(),front:fr,back:en,ease:2.5,interval:0,reps:0,due:0,created:Date.now(),lastReviewed:null}); persist(); S.flash="Mot ajouté ✦"; render(); setTimeout(function(){S.flash="";if(S.view==="add")render();},1500); }
+  }
+  else if(a==="add-bulk"){
+    var lines=(document.getElementById("f-bulk").value||"").split("\n").map(function(l){return l.trim();}).filter(Boolean);
+    var added=0;
+    lines.forEach(function(line){ var p=line.split(/\s*[-–=\t|:]\s*/); if(p.length>=2&&p[0]&&p[1]){ S.cards.push({id:uid(),front:p[0],back:p.slice(1).join(" - "),ease:2.5,interval:0,reps:0,due:0,created:Date.now(),lastReviewed:null}); added++; } });
+    if(added){ persist(); S.flash=added+" mot(s) ajouté(s) ✦"; render(); setTimeout(function(){S.flash="";if(S.view==="add")render();},2000); }
+  }
+  else if(a==="toggle-backup"){ S.panel=S.panel==="export"?"none":"export"; render(); }
+  else if(a==="show-import"){ S.panel="import"; render(); }
+  else if(a==="cancel-import"){ S.panel="none"; render(); }
+  else if(a==="copy"){
+    var t=document.getElementById("exp"); 
+    if(navigator.clipboard){ navigator.clipboard.writeText(t.value).then(function(){flash("Copié ✦");}).catch(function(){t.select();flash("Sélectionne et copie à la main.");}); }
+    else { t.select(); document.execCommand("copy"); flash("Copié ✦"); }
+  }
+  else if(a==="download"){
+    var blob=new Blob([JSON.stringify(S.cards,null,2)],{type:"application/json"});
+    var url=URL.createObjectURL(blob); var aa=document.createElement("a"); aa.href=url; aa.download="vocabulaire-sauvegarde.json"; document.body.appendChild(aa); aa.click(); aa.remove(); URL.revokeObjectURL(url);
+  }
+  else if(a==="restore"){
+    try{ var data=JSON.parse((document.getElementById("imp").value||"").trim()); if(!Array.isArray(data)) throw 0;
+      S.cards=data.filter(function(c){return c&&c.front&&c.back;}); persist(); S.panel="none"; flash(S.cards.length+" mot(s) restauré(s) ✦"); }
+    catch(err){ flash("Texte invalide."); }
+  }
+  else if(a==="reload-noji"){
+    if(confirm("Recharger les 664 mots Noji ? Cela remplace les mots actuels.")){
+      S.cards=buildSeed(); persist(); save(K.seeded,true); S.daily={date:todayKey(),count:0}; save(K.daily,S.daily); S.panel="none"; flash("Deck Noji rechargé ✦");
+    }
+  }
+  else if(a==="del"){ var did=el.getAttribute("data-id"); S.cards=S.cards.filter(function(c){return c.id!==did;}); persist(); document.getElementById("list").innerHTML=listHTML(Date.now()); }
+});
+
+/* recherche : filtre la liste sans tout reconstruire (garde le focus) */
+document.getElementById("app").addEventListener("input", function(e){
+  if(e.target && e.target.id==="search"){ S.query=e.target.value; var l=document.getElementById("list"); if(l) l.innerHTML=listHTML(Date.now()); }
+});
+
+function flash(msg){ S.flash=msg; render(); setTimeout(function(){ S.flash=""; render(); },2500); }
+
+init();
+</script>
+</body>
+</html>
